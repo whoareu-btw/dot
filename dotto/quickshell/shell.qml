@@ -17,8 +17,10 @@
 //
 // Needs: a Quickshell release that has Quickshell.WindowManager (workspaces
 // through ext-workspace-v1). The battery is read from /sys, no upower needed.
-// Volume is read from PipeWire (PipeWire or its pulse/wireplumber setup must run).
+// Volume and mic are read from PipeWire (PipeWire or its pulse/wireplumber setup must run).
 // Taskbar uses wlr-foreign-toplevel-management, which labwc provides.
+// Low battery warnings (20/10/5 %) are sent with `notify-send`, which comes from the
+// libnotify package; the levels are batWarnLevels below.
 //
 // Icons come from the Qt icon theme. If most of them show as letter tiles, no
 // icon theme is installed/selected: install one (Papirus, Adwaita...) and set
@@ -27,6 +29,9 @@
 // Mouse on the task icons:
 //   left   = focus, or minimize if it is already focused
 //   middle = close the window
+//
+// Mouse on the VOL / MIC meter:
+//   left   = switch the meter between speakers (VOL) and microphone (MIC)
 
 import Quickshell
 import Quickshell.Io
@@ -64,6 +69,44 @@ ShellRoot {
             charging = m[2] === "Charging"
             discharging = m[2] === "Discharging"
         }
+        checkBatWarn()
+    }
+
+    // ---- low battery warnings ----------------------------------------------
+    // One notification per level, only while running on the battery. They go out
+    // through notify-send (libnotify), so notify-rs shows them like any other
+    // notification. Plugging in (or climbing back above the top level + 5) re-arms
+    // all levels for the next time the battery runs down.
+    readonly property var batWarnLevels: [20, 10, 5]      // percent, highest first
+    readonly property string notifySend: "notify-send"    // or an absolute path
+    property int batWarned: 101       // lowest level already warned about, 101 = none yet
+
+    function checkBatWarn() {
+        const pct = Math.round(batPct * 100)
+
+        if (!hasBat || !discharging || pct > batWarnLevels[0] + 5) {
+            batWarned = 101
+            return
+        }
+
+        // lowest level the battery has reached (a fast drop skips the ones above it)
+        let level = 0
+        for (const t of batWarnLevels) {
+            if (pct <= t)
+                level = t
+        }
+        if (level === 0 || level >= batWarned)
+            return
+        batWarned = level
+
+        const idx = Math.min(batWarnLevels.indexOf(level), 2)
+        const titles = ["Battery low", "Battery very low", "Battery critical"]
+        const icons = ["battery-low", "battery-caution", "battery-empty"]
+        // fire and forget, no shell: every argument is its own list item
+        Quickshell.execDetached([notifySend, "-a", "Battery",
+                                 "-u", idx === 0 ? "normal" : "critical",
+                                 "-i", icons[idx],
+                                 titles[idx], pct + "% left, plug in the charger"])
     }
 
     function parseStat(text) {
@@ -112,14 +155,24 @@ ShellRoot {
         onTriggered: batProc.running = true
     }
 
-    // volume of the default output, read from PipeWire (display only)
+    // output (speakers) and input (mic), read from PipeWire (display only)
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property bool hasVol: !!(sink && sink.audio)
     readonly property bool muted: hasVol && sink.audio.muted
     readonly property real vol: hasVol ? sink.audio.volume : 0     // can go above 1
 
-    // the node has to be tracked before its audio values are valid
-    PwObjectTracker { objects: root.sink ? [root.sink] : [] }
+    readonly property var mic: Pipewire.defaultAudioSource
+    readonly property bool hasMic: !!(mic && mic.audio)
+    readonly property bool micMuted: hasMic && mic.audio.muted
+    readonly property real micVol: hasMic ? mic.audio.volume : 0
+
+    // clicking the meter flips between speakers and mic
+    property bool showMic: false
+    // falls back to the speakers if there is no mic, and to the mic if there are no speakers
+    readonly property bool micMode: hasMic && (showMic || !hasVol)
+
+    // both nodes have to be tracked before their audio values are valid
+    PwObjectTracker { objects: [root.sink, root.mic].filter(n => n) }
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
 
@@ -212,6 +265,7 @@ ShellRoot {
         property real value: 0
         property string valueText: Math.round(value * 100) + "%"
         property color lit: "#3cd23c"
+        property color labelColor: "#4f8f4f"
         property int segments: 10
 
         implicitWidth: Math.ceil(row.implicitWidth) + 14
@@ -224,7 +278,7 @@ ShellRoot {
             anchors.centerIn: parent
             spacing: 6
 
-            Lbl { text: m.label; color: "#4f8f4f" }
+            Lbl { text: m.label; color: m.labelColor }
 
             Row {
                 Layout.alignment: Qt.AlignVCenter
@@ -487,14 +541,26 @@ ShellRoot {
                     value: root.mem
                 }
 
-                // display only: no mouse handling, clicking does nothing
+                // click = switch between VOL (speakers) and MIC (default input).
+                // A muted mic shows MUTE in red, a muted speaker in dim green.
                 Meter {
                     Layout.fillHeight: true
-                    visible: root.hasVol
-                    label: "VOL"
-                    value: root.muted ? 0 : Math.min(1, root.vol)
-                    valueText: root.muted ? "MUTE" : Math.round(root.vol * 100) + "%"
-                    lit: root.muted ? "#4f8f4f" : "#3cd23c"
+                    visible: root.hasVol || root.hasMic
+
+                    readonly property bool isMuted: root.micMode ? root.micMuted : root.muted
+                    readonly property real level: root.micMode ? root.micVol : root.vol
+
+                    label: root.micMode ? "MIC" : "VOL"
+                    labelColor: (root.micMode && isMuted) ? "#a04030" : "#4f8f4f"
+                    value: isMuted ? 0 : Math.min(1, level)
+                    valueText: isMuted ? "MUTE" : Math.round(level * 100) + "%"
+                    lit: isMuted ? (root.micMode ? "#ff5040" : "#4f8f4f") : "#3cd23c"
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.hasMic
+                        onClicked: root.showMic = !root.showMic
+                    }
                 }
 
                 Meter {

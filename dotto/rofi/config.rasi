@@ -1,5 +1,5 @@
 configuration {
-    font: "JetBrainsMono Nerd Font Propo 13";
+    font: "JetBrainsMono Nerd Font, JetBrains Mono 15";
     lines: 7;
     columns: 1;
     terminal: "foot";
@@ -9,4 +9,3 @@ configuration {
 }
 
 @theme "~/.config/rofi/colors.rasi"
-

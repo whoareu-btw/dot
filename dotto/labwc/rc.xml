@@ -2,16 +2,28 @@
 <labwc_config>
   <desktops number="5" />
 
+  <windowRules>
+    <windowRule identifier="mpv">
+      <action name="ResizeTo" width="929" height="550"/>
+    </windowRule>
+    <windowRule identifier="pcmanfm-qt">
+      <action name="ResizeTo" width="600" height="500"/>
+    </windowRule>
+  </windowRules>
+
   <!-- Scroll -->
   <mouse>
     <default />
       <context name="Root">
-        <mousebind direction="Up" action="Scroll">
+        <mousebind direction="Up"   action="Scroll">
           <action name="None" />
         </mousebind>
         <mousebind direction="Down" action="Scroll">
           <action name="None" />
         </mousebind>
+        <mousebind button="Left"    action="Press" />
+        <mousebind button="Right"   action="Press" />
+        <mousebind button="Middle"  action="Press" />
       </context>
   </mouse>
 
@@ -21,6 +33,7 @@
       <accelProfile>flat</accelProfile>
       <pointerSpeed>0.5</pointerSpeed>
       <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>no</disableWhileTyping>
     </device>
     <device category="non-touch">
       <accelProfile>flat</accelProfile>
@@ -28,11 +41,18 @@
     </device>
   </libinput>
 
+  <!-- Focus -->
+  <focus>
+    <followMouse>yes</followMouse>
+    <followMouseRequiresMovement>yes</followMouseRequiresMovement>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
   <!-- Theme/font -->
   <theme>
-    <font place="ActiveWindow" name="JetBrainsMono Nerd Font Mono" size="11" weight="bold" />
-    <font place="InactiveWindow" name="JetBrainsMono Nerd Font Mono" size="11" />
-    <font place="MenuItem" name="JetBrainsMono Nerd Font Mono" size="10" />
+    <font place="ActiveWindow"    name="JetBrainsMono Nerd Font Mono" size="11" weight="bold" />
+    <font place="InactiveWindow"  name="JetBrainsMono Nerd Font Mono" size="11" />
+    <font place="MenuItem"        name="JetBrainsMono Nerd Font Mono" size="10" />
     <font place="OnScreenDisplay" name="JetBrainsMono Nerd Font Mono" size="10" />
   </theme>
   
@@ -135,11 +155,27 @@
         <command>~/util/exit.sh</command>
       </action>
     </keybind>
+
+    <!-- Projector keybind -->
+    <keybind key="F7">
+      <action name="Execute">
+        <command>~/util/projector-mirror.rb</command>
+      </action>
+    </keybind>
+
+    <!-- Udiskie-rofi keybind -->
+    <keybind key="C-\">
+      <action name="Execute">
+        <command>~/util/udiskie-rofi.rb</command>
+      </action>
+    </keybind>
+
+    <!-- Showing keybind keybind :v -->
+    <keybind key="C-/">
+      <action name="Execute">
+        <command>~/.config/labwc/labwc-keybinds.rb</command>
+      </action>
+    </keybind>
     
   </keyboard>
-
-  <windowRules>
-    <windowRule identifier="kitty" serverDecoration="no" />
-  </windowRules>
-
 </labwc_config>

@@ -1,13 +1,4 @@
--- go to an editor window first, so files never open inside the tree or terminal
-local function focus_editor()
-  if vim.bo.buftype == "" then return end
-  for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if vim.bo[vim.api.nvim_win_get_buf(w)].buftype == "" then
-      vim.api.nvim_set_current_win(w)
-      return
-    end
-  end
-end
+local focus_editor = require("config.keymaps").focus_editor
 
 local function open_file(path)
   focus_editor()
@@ -24,7 +15,6 @@ local function open_project(path)
   vim.notify("Project: " .. path)
 end
 
--- folders first, then files, A-Z
 local function list(dir, hidden, dirs_only)
   local items = {}
   for _, name in ipairs(vim.fn.readdir(dir)) do
@@ -42,7 +32,6 @@ local function list(dir, hidden, dirs_only)
   return items
 end
 
--- popup browser. mode = "file" or "dir"; on_pick(path) is called with the choice
 local function browser(opts)
   local dir_mode = opts.mode == "dir"
   local state = { dir = opts.start, hidden = false, items = {} }
@@ -63,17 +52,15 @@ local function browser(opts)
     title = dir_mode and " Select folder " or " Select file ",
     title_pos = "center",
     footer = dir_mode
-        and " Enter open  h up  Space choose  H hidden Esc back q close "
-        or " Enter open  h up  H hidden  Esc back q close ",
+      and " Enter open  h up  Space choose  H hidden  Esc back  q close "
+      or " Enter open  h up  H hidden  Esc back  q close ",
     footer_pos = "center",
   })
   vim.wo[win].cursorline = true
   vim.wo[win].wrap = false
 
   local function close()
-    if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_close(win, true)
-    end
+    if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
   end
 
   local function show(dir, select_name)
@@ -106,7 +93,13 @@ local function browser(opts)
     show(vim.fs.dirname(state.dir), vim.fs.basename(state.dir))
   end
 
-  local function enter()
+  local function map(keys, fn)
+    for _, key in ipairs(type(keys) == "table" and keys or { keys }) do
+      vim.keymap.set("n", key, fn, { buffer = buf, nowait = true })
+    end
+  end
+
+  map({ "<CR>", "l" }, function()
     local item = state.items[vim.api.nvim_win_get_cursor(win)[1]]
     if not item then return end
     if item.name == ".." then
@@ -118,15 +111,8 @@ local function browser(opts)
       close()
       vim.schedule(function() opts.on_pick(path) end)
     end
-  end
+  end)
 
-  local function map(keys, fn)
-    for _, key in ipairs(type(keys) == "table" and keys or { keys }) do
-      vim.keymap.set("n", key, fn, { buffer = buf, nowait = true })
-    end
-  end
-
-  map({ "<CR>", "l" }, enter)
   map({ "h", "<BS>", "-" }, up)
   map("H", function()
     state.hidden = not state.hidden
@@ -135,12 +121,9 @@ local function browser(opts)
   map("q", close)
   map("<Esc>", function()
     close()
-    if opts.on_back then
-      vim.schedule(opts.on_back)
-    end
+    if opts.on_back then vim.schedule(opts.on_back) end
   end)
   if dir_mode then
-    -- choose the folder you are currently looking at
     map("<Space>", function()
       local dir = state.dir
       close()
@@ -151,14 +134,8 @@ local function browser(opts)
   show(state.dir)
 end
 
--- Alt+o: small menu
 local function popup()
-  local lines = {
-    "",
-    "   o   Select file",
-    "   p   Open project folder",
-    "",
-  }
+  local lines = { "", "      Select file (o)", "      Open project folder (p)", "" }
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
@@ -178,9 +155,7 @@ local function popup()
   })
 
   local function close()
-    if vim.api.nvim_win_is_valid(win) then
-      vim.api.nvim_win_close(win, true)
-    end
+    if vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
   end
 
   local function bind(key, fn)
@@ -190,13 +165,8 @@ local function popup()
     end, { buffer = buf, nowait = true })
   end
 
-  bind("o", function()
-    browser({ mode = "file", start = vim.fn.getcwd(), on_pick = open_file, on_back = popup })
-  end)
-  bind("p", function()
-    browser({ mode = "dir", start = vim.fn.getcwd(), on_pick = open_project, on_back = popup })
-  end)
-
+  bind("o", function() browser({ mode = "file", start = vim.fn.getcwd(), on_pick = open_file, on_back = popup }) end)
+  bind("p", function() browser({ mode = "dir", start = vim.fn.getcwd(), on_pick = open_project, on_back = popup }) end)
   for _, key in ipairs({ "q", "<Esc>" }) do
     vim.keymap.set("n", key, close, { buffer = buf, nowait = true })
   end

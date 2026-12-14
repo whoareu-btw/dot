@@ -7,8 +7,8 @@ compinit
 
 # History
 HISTFILE=~/.zsh_history
-HISTSIZE=10000000
-SAVEHIST=10000000
+HISTSIZE=100000
+SAVEHIST=100000
 
 # Setopt
 setopt HIST_IGNORE_DUPS
@@ -18,30 +18,54 @@ setopt AUTO_CD
 
 # Bindkey
 bindkey -e
-bindkey "^[[H" beginning-of-line
-bindkey "^[[F" end-of-line
+bindkey '^[[H'  beginning-of-line
+bindkey '^[OH'  beginning-of-line
+bindkey '^[[1~' beginning-of-line
+
+bindkey '^[[F'  end-of-line
+bindkey '^[OF'  end-of-line
+bindkey '^[[4~' end-of-line
 
 # Prompt
-autoload -Uz colors && colors
-PROMPT='%F{blue}%n@%m%f ✦  %F{cyan}%~%f
-❯ '
+setopt PROMPT_SUBST
+
+win9x_path() {
+  local p="$PWD"
+  if [[ "$p" == /home/* ]]; then
+    p="D:${p#/home}"
+  elif [[ "$p" == "/home" ]]; then
+    p="D:\\"
+  elif [[ "$p" == "/" ]]; then
+    p="C:\\"
+  else
+    p="C:${p}"
+  fi
+  # Replace forward slashes with backslashes and escape any '%' in directory names
+  p=${p//\//\\}
+  print -r -- "${p//\%/%%}"
+}
+
+PROMPT='%F{white}$(win9x_path) >%f '
 
 # Tmux
-#if [[ -z "$TMUX" && -n "$PS1" ]]; then
-#	if tmux has-session 2>/dev/null; then
-#		exec tmux attach-session
-#	else
-#		exec tmux new-session
-#	fi
-#fi
+if [[ -z "$TMUX" && -n "$PS1" ]]; then
+	if tmux has-session 2>/dev/null; then
+		exec tmux attach-session
+	else
+		exec tmux new-session -s 彗星
+	fi
+fi
 
-# Zellij
-#if [[ -z "$ZELLIJ" ]]; then
-#    exec zellij
-#fi
+# Sys
+alias sysreboot='systemctl reboot'
 
 # Sudo
 alias lick='sudo'
+
+# Nix
+alias reb='sudo nixos-rebuild switch --flake /etc/nixos#tsuyu'
+alias dry='sudo nixos-rebuild dry-run --flake /etc/nixos#tsuyu'
+alias ngc='sudo nix-collect-garbage -d'
 
 # Ls
 alias ls='ls --color=auto'
@@ -54,3 +78,14 @@ alias mf='microfetch'
 # Btop & htop
 alias b='btop'
 alias h='htop'
+
+# Flatpak
+alias flist='flatpak list'
+alias fkill-firefox='flatpak kill org.mozilla.firefox'
+alias fkill-steam='flatpak kill com.valvesoftware.Steam'
+alias fkill-discord='flatpak kill com.discordapp.Discord'
+
+alias dl='distrobox list'
+alias de='distrobox enter'
+alias ds='distrobox stop'
+alias dr='distrobox rm'

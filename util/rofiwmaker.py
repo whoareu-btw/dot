@@ -3,111 +3,146 @@
 import subprocess
 import sys
 
-# Titlebar 12, list 13: the combination that was confirmed to render without a
-# blank gap at the bottom. If a gap shows up after changing a size, check this
-# first.
-FONT = "JetBrainsMono Nerd Font Propo 13"
-TITLE_FONT = "JetBrainsMono Nerd Font Propo Bold 12"
+FONT = "JetBrainsMono Nerd Font, JetBrains Mono 15"
+TITLE_FONT = "JetBrainsMono Nerd Font, JetBrains Mono Bold 15"
 
-# WindowMaker / NeXTSTEP look in soft gray: one flat gray (same as the
-# notification panel) with black outlines on the search field and the
-# selected row, square corners.
-# "lines" is the fixed number of rows; match it to how many apps you have.
+# Windows 95 look matching wallpicker.py: raised 3D window frame, navy title
+# bar, sunken search field and list box, navy selection highlight.
 theme_override = """
 configuration {
-    terminal: "kitty";
+    terminal: "ghostty";
 }
 
 * {
-    gray:   #aeaaae;
-    shadow: #555555;
-    black:  #000000;
+    retro-face:     #c0c0c0;
+    retro-light:    #f4f4f0;
+    retro-shadow:   #808080;
+    retro-dark:     #000000;
+    retro-navy:     #000080;
+    retro-title-fg: #f2f2ee;
+    retro-field:    #eeede8;
+    retro-ink:      #000000;
+
     background-color: transparent;
-    text-color: @black;
+    text-color:       @retro-ink;
+    border:           0px;
+    border-radius:    0px;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
 }
 
 window {
-    width: 25em;
-    padding: 0;
-    border: 1px;
-    border-color: @black;
-    border-radius: 0;
-    background-color: @gray;
+    width:            25em;
+    location:         center;
+    anchor:           center;
+    padding:          0px;
+    background-color: @retro-face;
+    border:           0px 2px 2px 0px;
+    border-color:     @retro-dark;
+    border-radius:    0px;
 }
 
 mainbox {
-    padding: 0;
-    spacing: 0;
-    children: [ textbox-title, inputbar, listview ];
+    children:         [ textbox-title, field-outer, list-outer ];
+    spacing:          6px;
+    padding:          4px;
+    background-color: @retro-face;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-light;
+    border-radius:    0px;
 }
 
 textbox-title {
-    content: "Applications";
-    expand: false;
-    horizontal-align: 0.5;
-    padding: 5px;
-    border: 0 0 1px 0;
-    border-color: @shadow;
-    background-color: @gray;
-    text-color: @black;
+    content:          "Applications";
+    expand:           false;
+    padding:          3px 5px;
+    background-color: @retro-navy;
+    text-color:       @retro-title-fg;
+    vertical-align:   0.5;
+    border-radius:    0px;
+}
+
+field-outer {
+    children:      [ inputbar ];
+    expand:        false;
+    border:        0px 2px 2px 0px;
+    border-color:  @retro-light;
+    border-radius: 0px;
 }
 
 inputbar {
-    children: [ entry ];
-    margin: 6px 6px 4px 6px;
-    padding: 5px 7px;
-    border: 1px;
-    border-color: @black;
-    border-radius: 0;
-    background-color: @gray;
+    children:         [ entry ];
+    spacing:          8px;
+    padding:          4px 6px;
+    background-color: @retro-field;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-shadow;
+    border-radius:    0px;
 }
 
 entry {
-    placeholder: "Search...";
-    placeholder-color: @shadow;
-    text-color: @black;
+    placeholder:       "Search...";
+    placeholder-color: @retro-shadow;
+    text-color:        @retro-ink;
+    border-radius:     0px;
+}
+
+list-outer {
+    children:      [ listview ];
+    border:        0px 2px 2px 0px;
+    border-color:  @retro-light;
+    border-radius: 0px;
 }
 
 listview {
-    lines: 7;
-    fixed-height: true;
-    dynamic: false;
-    scrollbar: false;
-    spacing: 0;
-    margin: 0 6px 2px 6px;
-    background-color: transparent;
+    lines:            7;
+    fixed-height:     true;
+    dynamic:          false;
+    scrollbar:        false;
+    spacing:          0px;
+    padding:          2px;
+    background-color: @retro-field;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-shadow;
+    border-radius:    0px;
 }
 
 element {
-    padding: 3px 5px;
-    spacing: 8px;
-    border: 1px;
-    border-color: transparent;
-    border-radius: 0;
+    padding:       3px 5px;
+    spacing:       8px;
+    border:        1px;
+    border-color:  transparent;
+    border-radius: 0px;
 }
 
 element normal.normal, element alternate.normal,
 element normal.active, element alternate.active,
 element normal.urgent, element alternate.urgent {
-    background-color: transparent;
-    text-color: @black;
+    background-color: @retro-field;
+    text-color:       @retro-ink;
+    border-color:     transparent;
+    border-radius:    0px;
 }
 
 element selected.normal, element selected.active, element selected.urgent {
-    background-color: @gray;
-    border-color: @black;
-    text-color: @black;
+    background-color: @retro-navy;
+    text-color:       @retro-title-fg;
+    border-color:     @retro-dark;
+    border-radius:    0px;
 }
 
 element-icon {
-    size: 32px;
+    size:             32px;
     background-color: transparent;
+    border-radius:    0px;
 }
 
 element-text {
-    vertical-align: 0.5;
+    vertical-align:   0.5;
     background-color: transparent;
-    text-color: inherit;
+    text-color:       inherit;
+    border-radius:    0px;
 }
 """
 

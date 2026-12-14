@@ -4,101 +4,139 @@ options=" Lock\n󰒲 Suspend\n󰍃 Logout\n Reboot\n Poweroff"
 
 styling='
 * {
-    font: "JetBrainsMono Nerd Font Propo 13";
-    gray:   #aeaaae;
-    shadow: #555555;
-    black:  #000000;
+    retro-face:     #c0c0c0;
+    retro-light:    #f4f4f0;
+    retro-shadow:   #808080;
+    retro-dark:     #000000;
+    retro-navy:     #000080;
+    retro-title-fg: #f2f2ee;
+    retro-field:    #eeede8;
+    retro-ink:      #000000;
+
+    font:             "JetBrainsMono Nerd Font, JetBrains Mono 15";
     background-color: transparent;
-    text-color: @black;
+    text-color:       @retro-ink;
+    border:           0px;
+    border-radius:    0px;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
 }
 
 window {
-    width: 15em;
-    padding: 0;
-    border: 1px;
-    border-color: @black;
-    border-radius: 0;
-    background-color: @gray;
+    width:            15em;
+    location:         center;
+    anchor:           center;
+    padding:          0px;
+    background-color: @retro-face;
+    border:           0px 2px 2px 0px;
+    border-color:     @retro-dark;
+    border-radius:    0px;
 }
 
 mainbox {
-    padding: 0;
-    spacing: 0;
-    children: [ textbox-title, inputbar, listview ];
+    children:         [ textbox-title, field-outer, list-outer ];
+    spacing:          6px;
+    padding:          4px;
+    background-color: @retro-face;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-light;
+    border-radius:    0px;
 }
 
 textbox-title {
-    content: "Exit";
-    font: "JetBrainsMono Nerd Font Propo Bold 12";
-    expand: false;
-    horizontal-align: 0.5;
-    padding: 5px;
-    border: 0 0 1px 0;
-    border-color: @shadow;
-    background-color: @gray;
-    text-color: @black;
+    content:          "Exit";
+    expand:           false;
+    padding:          3px 5px;
+    background-color: @retro-navy;
+    text-color:       @retro-title-fg;
+    vertical-align:   0.5;
+    border-radius:    0px;
+}
+
+field-outer {
+    children:      [ inputbar ];
+    expand:        false;
+    border:        0px 2px 2px 0px;
+    border-color:  @retro-light;
+    border-radius: 0px;
 }
 
 inputbar {
-    children: [ prompt, entry ];
-    spacing: 8px;
-    margin: 6px 6px 4px 6px;
-    padding: 5px 7px;
-    border: 1px;
-    border-color: @black;
-    border-radius: 0;
-    background-color: @gray;
+    children:         [ prompt, entry ];
+    spacing:          8px;
+    padding:          4px 6px;
+    background-color: @retro-field;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-shadow;
+    border-radius:    0px;
 }
 
 prompt {
-    text-color: @black;
+    text-color:    @retro-ink;
+    border-radius: 0px;
 }
 
 entry {
-    placeholder: "Search...";
-    placeholder-color: @shadow;
-    text-color: @black;
+    placeholder:       "Search...";
+    placeholder-color: @retro-shadow;
+    text-color:        @retro-ink;
+    border-radius:     0px;
+}
+
+list-outer {
+    children:      [ listview ];
+    border:        0px 2px 2px 0px;
+    border-color:  @retro-light;
+    border-radius: 0px;
 }
 
 listview {
-    lines: 5;
-    fixed-height: true;
-    dynamic: false;
-    scrollbar: false;
-    spacing: 0;
-    margin: 0 6px 2px 6px;
-    background-color: transparent;
+    lines:            5;
+    fixed-height:     true;
+    dynamic:          false;
+    scrollbar:        false;
+    spacing:          0px;
+    padding:          2px;
+    background-color: @retro-field;
+    border:           2px 0px 0px 2px;
+    border-color:     @retro-shadow;
+    border-radius:    0px;
 }
 
 element {
-    padding: 5px 7px;
-    spacing: 8px;
-    border: 1px;
-    border-color: transparent;
-    border-radius: 0;
+    padding:       5px 7px;
+    spacing:       8px;
+    border:        1px;
+    border-color:  transparent;
+    border-radius: 0px;
 }
 
 element normal.normal, element alternate.normal,
 element normal.active, element alternate.active,
 element normal.urgent, element alternate.urgent {
-    background-color: transparent;
-    text-color: @black;
+    background-color: @retro-field;
+    text-color:       @retro-ink;
+    border-color:     transparent;
+    border-radius:    0px;
 }
 
 element selected.normal, element selected.active, element selected.urgent {
-    background-color: @gray;
-    border-color: @black;
-    text-color: @black;
+    background-color: @retro-navy;
+    text-color:       @retro-title-fg;
+    border-color:     @retro-dark;
+    border-radius:    0px;
 }
 
 element-text {
-    vertical-align: 0.5;
+    vertical-align:   0.5;
     background-color: transparent;
-    text-color: inherit;
+    text-color:       inherit;
+    border-radius:    0px;
 }
 '
 
-chosen=$(echo -e "$options" | rofi -dmenu -i -p "󱄉" -theme-str "$styling")
+chosen=$(echo -e "$options" | rofi -dmenu -i -p "󱄉 " -theme-str "$styling")
 
 case "$chosen" in
     " Lock")
