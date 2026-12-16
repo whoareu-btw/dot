@@ -10,7 +10,7 @@ TITLE_FONT = "JetBrainsMono Nerd Font, JetBrains Mono Bold 15"
 # bar, sunken search field and list box, navy selection highlight.
 theme_override = """
 configuration {
-    terminal: "ghostty";
+    terminal: "kitty";
 }
 
 * {
